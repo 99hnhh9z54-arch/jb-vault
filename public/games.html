@@ -4,211 +4,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JB Vault - Games</title>
+<title>Games | JB Vault</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#09070f;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{
- padding:20px;background:#100c19;
- border-bottom:1px solid #49305f;
- display:flex;justify-content:space-between;
- align-items:center;
-}
-.logo{color:#ad78ff;font-weight:bold;font-size:22px}
+body{margin:0;background:#09070f;color:white;font-family:Arial}
+header{background:#100c19;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #39244e}
+.logo{font-size:23px;font-weight:900;color:#ad78ff}
 a{color:#bd91ff;text-decoration:none}
-main{max-width:500px;margin:35px auto;padding:15px}
-h1{color:#ad78ff}
-.subtitle{color:#aaa;margin-bottom:25px}
-.info{display:flex;justify-content:space-between;margin:15px 0}
-.score{
- background:#241637;padding:12px 20px;
- border-radius:8px;
-}
-#board{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:8px;background:#21172e;padding:9px;
- border-radius:12px;
-}
-.cell{
- aspect-ratio:1;background:#30253e;
- border-radius:7px;display:flex;
- justify-content:center;align-items:center;
- font-size:clamp(20px,7vw,34px);
- font-weight:bold;color:white;
-}
-.v2{background:#60428a}
-.v4{background:#7950ad}
-.v8{background:#9858d2}
-.v16{background:#a34bc4}
-.v32{background:#bb3fa8}
-.v64{background:#d33c91}
-.v128,.v256,.v512,.v1024,.v2048{
- background:#9c55e8;font-size:25px
-}
-button{
- border:0;background:#8b4bd1;color:white;
- padding:13px 20px;border-radius:8px;
- font-size:15px;font-weight:bold;cursor:pointer;
- margin-top:18px;
-}
-.controls{
- display:grid;grid-template-columns:repeat(3,55px);
- justify-content:center;gap:6px;margin-top:20px;
-}
-.controls button{margin:0;padding:12px}
-footer{color:#756b80;margin:40px 0}
+main{max-width:1250px;margin:auto;padding:30px 5%}
+h1{font-size:34px}
+h1 span{color:#ad78ff}
+.sub{color:#aaa}
+input{width:100%;padding:15px;background:#17111f;border:1px solid #49305f;border-radius:9px;color:white;margin:20px 0}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:25px}
+.filters button,.action{background:#21152f;border:1px solid #49305f;color:white;padding:10px 15px;border-radius:8px;cursor:pointer}
+.filters button.active,.action{background:#7138b9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:17px}
+.card{background:#15101e;border:1px solid #30223f;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:#a66aff}
+.art{height:125px;display:flex;align-items:center;justify-content:center;font-size:55px;background:linear-gradient(135deg,#351b50,#120c20)}
+.info{padding:15px}
+.info h3{margin:0 0 7px}
+.info p{margin:0;color:#aaa;font-size:13px}
+.tag{display:inline-block;margin-top:12px;background:#291943;color:#c39aff;padding:5px 8px;border-radius:5px;font-size:10px}
+#player{display:none;margin-bottom:35px;background:#15101e;border:1px solid #49305f;padding:18px;border-radius:12px}
+#frame{width:100%;height:65vh;min-height:400px;border:0;border-radius:8px;background:#08060d}
+.playerhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+#message{color:#c4a8e9;margin:12px 0}
+footer{text-align:center;padding:35px;color:#83778e}
+@media(max-width:600px){#frame{height:55vh;min-height:350px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">JB VAULT</div>
- <a href="/">HOME</a>
+<div class="logo">JB VAULT</div>
+<a href="/">HOME</a>
 </header>
 
 <main>
-<h1>2048</h1>
-<p class="subtitle">Combine numbers to reach 2048!</p>
+<h1>Game <span>Vault.</span></h1>
+<p class="sub">Find your next game.</p>
 
-<div class="info">
- <div class="score">Score: <span id="score">0</span></div>
- <div class="score">Best: <span id="best">0</span></div>
+<input id="search" placeholder="Search games..." oninput="filterGames()">
+
+<div class="filters">
+<button class="active" onclick="category('All',this)">All</button>
+<button onclick="category('Arcade',this)">Arcade</button>
+<button onclick="category('Racing',this)">Racing</button>
+<button onclick="category('Sports',this)">Sports</button>
+<button onclick="category('Puzzle',this)">Puzzle</button>
+<button onclick="category('Action',this)">Action</button>
 </div>
 
-<div id="board"></div>
-
-<button onclick="startGame()">NEW GAME</button>
-
-<div class="controls">
- <div></div><button onclick="move(0,-1)">↑</button><div></div>
- <button onclick="move(-1,0)">←</button>
- <button onclick="move(0,1)">↓</button>
- <button onclick="move(1,0)">→</button>
+<section id="player">
+<div class="playerhead">
+<h2 id="gameTitle">Game</h2>
+<button class="action" onclick="closeGame()">Close</button>
 </div>
+<iframe id="frame" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+<p id="message">If the game doesn't load, its publisher may block embedding.</p>
+<button class="action" onclick="fullscreen()">Fullscreen</button>
+</section>
 
-<p id="message"></p>
+<div class="grid" id="games"></div>
+<p id="empty" style="display:none;color:#aaa">No games found.</p>
 </main>
 
 <footer>JB VAULT © 2026</footer>
 
 <script>
-let board=[],score=0;
-let best=Number(localStorage.getItem("jb2048best")||0);
-let over=false;
+const library=[
+ {name:"2048",category:"Puzzle",icon:"🔢",description:"Combine numbers and reach 2048.",url:"/games.html"},
+ {name:"Slope",category:"Racing",icon:"🔴",description:"Roll through a fast 3D obstacle course.",url:"https://www.y8.com/embed/slope"},
+ {name:"Run 3",category:"Arcade",icon:"🏃",description:"Run through space tunnels.",url:"https://www.coolmathgames.com/0-run-3"},
+ {name:"Basketball Stars",category:"Sports",icon:"🏀",description:"Basketball action and competition.",url:"https://www.crazygames.com/game/basketball-stars"},
+ {name:"Subway Surfers",category:"Arcade",icon:"🚆",description:"Endless running adventure.",url:"https://poki.com/en/g/subway-surfers"},
+ {name:"Geometry Dash",category:"Arcade",icon:"🟪",description:"Rhythm-based platforming.",url:"https://www.crazygames.com/game/geometry-dash"},
+ {name:"Moto X3M",category:"Racing",icon:"🏍️",description:"Motorbike stunts and obstacles.",url:"https://www.coolmathgames.com/0-moto-x3m"},
+ {name:"Minecraft Classic",category:"Action",icon:"⛏️",description:"Explore the classic block-building experience.",url:"https://classic.minecraft.net/"}
+];
 
-const boardElement=document.getElementById("board");
-
-function startGame(){
- board=Array(16).fill(0);
- score=0;over=false;
- document.getElementById("message").textContent="";
- addTile();addTile();render();
-}
-
-function addTile(){
- let empty=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
- if(empty.length){
-  let i=empty[Math.floor(Math.random()*empty.length)];
-  board[i]=Math.random()<0.9?2:4;
- }
-}
+let selected="All";
+const root=document.getElementById("games");
 
 function render(){
- boardElement.innerHTML="";
- board.forEach(v=>{
-  let cell=document.createElement("div");
-  cell.className="cell"+(v?" v"+v:"");
-  cell.textContent=v||"";
-  boardElement.appendChild(cell);
+ const q=document.getElementById("search").value.toLowerCase();
+ const results=library.filter(g=>
+ (selected==="All"||g.category===selected)&&
+ (g.name.toLowerCase().includes(q)||g.description.toLowerCase().includes(q))
+ );
+ root.innerHTML="";
+ results.forEach(g=>{
+  const card=document.createElement("article");
+  card.className="card";
+  card.innerHTML=`<div class="art">${g.icon}</div><div class="info"><h3>${g.name}</h3><p>${g.description}</p><span class="tag">${g.category}</span></div>`;
+  card.onclick=()=>openGame(g);
+  root.appendChild(card);
  });
- document.getElementById("score").textContent=score;
- document.getElementById("best").textContent=best;
+ document.getElementById("empty").style.display=results.length?"none":"block";
 }
 
-function move(dx,dy){
- if(over)return;
- let old=board.join(",");
- let next=Array(16).fill(0);
-
- for(let line=0;line<4;line++){
-  let indexes=[];
-  for(let i=0;i<4;i++){
-   let x=dx===0?line:(dx===1?3-i:i);
-   let y=dy===0?line:(dy===1?3-i:i);
-   indexes.push(y*4+x);
-  }
-
-  let values=indexes.map(i=>board[i]).filter(v=>v);
-  for(let i=0;i<values.length-1;i++){
-   if(values[i]===values[i+1]){
-    values[i]*=2;score+=values[i];
-    values.splice(i+1,1);
-   }
-  }
-  indexes.forEach((idx,i)=>next[idx]=values[i]||0);
- }
-
- board=next;
- if(old!==board.join(",")){
-  addTile();
-  if(score>best){
-   best=score;
-   localStorage.setItem("jb2048best",best);
-  }
- }
+function filterGames(){render()}
+function category(c,button){
+ selected=c;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
  render();
- checkGame();
 }
 
-function checkGame(){
- if(board.includes(2048)){
-  over=true;
-  document.getElementById("message").textContent="You reached 2048! You win!";
-  return;
+function openGame(g){
+ document.getElementById("gameTitle").textContent=g.name;
+ const player=document.getElementById("player");
+ const frame=document.getElementById("frame");
+ if(g.name==="2048"){
+  frame.src="/games.html";
+  document.getElementById("message").textContent="Play 2048 directly inside JB Vault.";
+ }else{
+  frame.src=g.url;
+  document.getElementById("message").textContent="This publisher may restrict embedded playback. If it fails, use the publisher's official website.";
  }
- let possible=board.includes(0);
- for(let y=0;y<4;y++){
-  for(let x=0;x<4;x++){
-   let i=y*4+x;
-   if(x<3&&board[i]===board[i+1])possible=true;
-   if(y<3&&board[i]===board[i+4])possible=true;
-  }
- }
- if(!possible){
-  over=true;
-  document.getElementById("message").textContent="Game over! Start a new game.";
- }
+ player.style.display="block";
+ player.scrollIntoView({behavior:"smooth"});
 }
 
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowLeft:[-1,0],ArrowRight:[1,0],
-  ArrowUp:[0,-1],ArrowDown:[0,1]
- };
- if(keys[e.key]){
-  e.preventDefault();
-  move(...keys[e.key]);
- }
-});
-
-let startX=0,startY=0;
-boardElement.addEventListener("touchstart",e=>{
- startX=e.touches[0].clientX;
- startY=e.touches[0].clientY;
-},{passive:true});
-
-boardElement.addEventListener("touchend",e=>{
- let dx=e.changedTouches[0].clientX-startX;
- let dy=e.changedTouches[0].clientY-startY;
- if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
- if(Math.abs(dx)>Math.abs(dy))
-  move(dx>0?1:-1,0);
- else move(0,dy>0?1:-1);
-},{passive:true});
-
-startGame();
+function closeGame(){
+ document.getElementById("frame").src="about:blank";
+ document.getElementById("player").style.display="none";
+}
+function fullscreen(){
+ const frame=document.getElementById("frame");
+ if(frame.requestFullscreen)frame.requestFullscreen();
+}
+render();
 </script>
 </body>
 </html>
